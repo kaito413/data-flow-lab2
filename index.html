@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>DATA FLOW LAB</title>
+<style>
+:root{
+  --bg:#05070d; --panel:#0d1424; --panel2:#111b31; --cyan:#35d8ff; --blue:#5aa7ff;
+  --yellow:#ffd34e; --green:#53ff9b; --pink:#ff5ad6; --text:#eaf7ff; --muted:#9cb4c8;
+  --danger:#ff5f6d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#11203a 0,#05070d 45%,#02030a 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;min-height:100vh;overflow-x:hidden}
+header{padding:20px 18px 10px;text-align:center}
+h1{margin:0;font-size:clamp(32px,7vw,64px);letter-spacing:.08em;text-shadow:0 0 18px rgba(53,216,255,.6)}
+.sub{color:var(--muted);font-weight:700;margin-top:6px;font-size:15px}.wrap{max-width:1180px;margin:0 auto;padding:12px}
+.topbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}.btn{appearance:none;border:1px solid rgba(53,216,255,.45);background:linear-gradient(180deg,#11223f,#091226);color:var(--text);border-radius:14px;padding:12px 16px;font-weight:900;font-size:15px;box-shadow:0 0 18px rgba(53,216,255,.12);cursor:pointer}.btn:active{transform:scale(.98)}.btn.primary{border-color:rgba(255,211,78,.75);box-shadow:0 0 20px rgba(255,211,78,.18)}.btn.green{border-color:rgba(83,255,155,.7)}
+.mode{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.lab{position:relative;min-height:620px;border:1px solid rgba(53,216,255,.25);border-radius:26px;background:rgba(8,13,25,.78);box-shadow:inset 0 0 28px rgba(53,216,255,.05),0 0 30px rgba(0,0,0,.35);overflow:hidden;padding:18px}.side{border:1px solid rgba(53,216,255,.22);border-radius:26px;background:rgba(8,13,25,.72);padding:16px}.scenario{font-size:20px;font-weight:900;line-height:1.4}.scenario span{color:var(--yellow)}
+.node{position:absolute;width:178px;min-height:106px;border:2px solid rgba(53,216,255,.55);border-radius:22px;background:linear-gradient(180deg,rgba(17,34,63,.95),rgba(8,15,31,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;box-shadow:0 0 18px rgba(53,216,255,.14);transition:.25s}.node .icon{font-size:32px}.node .name{font-weight:1000;font-size:18px;margin-top:4px}.node .desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}.node.active{border-color:var(--yellow);box-shadow:0 0 28px rgba(255,211,78,.5);transform:scale(1.04)}.node.controlActive{border-color:var(--blue);box-shadow:0 0 28px rgba(90,167,255,.48)}
+#input{left:28px;top:250px}#memory{left:380px;top:365px}#control{left:485px;top:105px}#alu{left:485px;top:238px}#storage{left:380px;top:505px}#output{right:28px;top:250px}.cpuBox{position:absolute;left:450px;top:72px;width:250px;height:300px;border:2px dashed rgba(53,216,255,.36);border-radius:28px;background:rgba(255,211,78,.06);display:flex;align-items:flex-start;justify-content:center;padding-top:12px;color:var(--yellow);font-weight:1000;letter-spacing:.1em}.memBox{position:absolute;left:345px;top:335px;width:250px;height:300px;border:2px dashed rgba(255,255,255,.25);border-radius:28px;background:rgba(255,255,255,.035);display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:#d5e8ff;font-weight:900;z-index:0}.node{z-index:2}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.dataLine{stroke:var(--yellow);stroke-width:6;fill:none;opacity:.22;stroke-linecap:round}.ctrlLine{stroke:var(--blue);stroke-width:5;fill:none;opacity:.22;stroke-linecap:round}.flow{stroke-dasharray:14 16;animation:dash 1s linear infinite;opacity:1;filter:drop-shadow(0 0 7px currentColor)}@keyframes dash{to{stroke-dashoffset:-60}}
+.legend{display:flex;gap:12px;justify-content:center;margin-top:12px;flex-wrap:wrap}.chip{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.05);font-weight:800}.y{color:var(--yellow)}.b{color:var(--blue)}.g{color:var(--green)}
+.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-bottom:12px}.card h2{font-size:18px;margin:0 0 8px}.big{font-size:24px;font-weight:1000}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--green);background:rgba(0,0,0,.3);border-radius:12px;padding:10px;margin-top:8px}.explain{line-height:1.65;color:#dcecff;font-weight:650}.mini{font-size:13px;color:var(--muted);line-height:1.55}.progress{height:12px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.bar{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--yellow));transition:.25s}.quizArea{display:none}.sortGrid{display:grid;grid-template-columns:1fr;gap:8px}.pill{padding:12px;border-radius:14px;background:rgba(53,216,255,.11);border:1px solid rgba(53,216,255,.24);font-weight:900}.answer{min-height:54px;border:2px dashed rgba(255,211,78,.45);border-radius:16px;padding:8px;margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.draggable{touch-action:none}.success{color:var(--green);font-weight:1000}.fail{color:var(--danger);font-weight:1000}.displayMock{width:180px;height:120px;border:8px solid #6bb8ff;border-radius:20px;margin:8px auto;background:linear-gradient(135deg,#0b1931,#15345a);display:flex;align-items:center;justify-content:center;color:white;font-weight:1000;transition:.4s}.displayMock.rot{transform:rotate(90deg)}
+@media (max-width:900px){.mode{grid-template-columns:1fr}.lab{min-height:760px}.node{width:145px;min-height:100px}.node .name{font-size:15px}.node .desc{font-size:11px}#input{left:14px;top:300px}#output{right:14px;top:300px}#control{left:calc(50% - 72px);top:80px}#alu{left:calc(50% - 72px);top:205px}#memory{left:calc(50% - 72px);top:440px}#storage{left:calc(50% - 72px);top:585px}.cpuBox{left:calc(50% - 98px);top:50px;width:196px;height:300px}.memBox{left:calc(50% - 98px);top:410px;width:196px;height:300px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>DATA FLOW LAB</h1>
+  <div class="sub">データの流れと制御を、iPadの中をのぞくように追跡しよう</div>
+</header>
+<div class="wrap">
+  <div class="topbar">
+    <button class="btn primary" onclick="startDemo('tilt')">iPadを傾けた場合</button>
+    <button class="btn" onclick="startDemo('key')">キーボード入力の場合</button>
+    <button class="btn" onclick="nextStep()">次へ ▶</button>
+    <button class="btn green" onclick="autoPlay()">自動再生</button>
+    <button class="btn" onclick="showQuiz()">組み立てモード</button>
+    <button class="btn" onclick="resetAll()">リセット</button>
+  </div>
+
+  <div class="mode">
+    <section class="lab" id="lab">
+      <div class="cpuBox">CPU</div><div class="memBox">記憶装置</div>
+      <svg viewBox="0 0 1000 650" preserveAspectRatio="none">
+        <path id="d1" class="dataLine" d="M160 330 C260 330,290 430,420 430"/>
+        <path id="d2" class="dataLine" d="M500 430 C500 370,560 330,560 300"/>
+        <path id="d3" class="dataLine" d="M560 300 C560 345,600 375,600 430"/>
+        <path id="d4" class="dataLine" d="M600 430 C720 430,760 330,840 330"/>
+        <path id="d5" class="dataLine" d="M500 500 C500 475,500 455,500 440"/>
+        <path id="c1" class="ctrlLine" d="M560 170 C410 170,230 180,160 300"/>
+        <path id="c2" class="ctrlLine" d="M650 170 C780 170,880 180,840 300"/>
+        <path id="c3" class="ctrlLine" d="M560 170 C560 205,560 220,560 240"/>
+        <path id="c4" class="ctrlLine" d="M520 170 C500 250,500 340,500 405"/>
+      </svg>
+      <div class="node" id="input"><div class="icon">📱</div><div class="name">入力装置</div><div class="desc">センサ・キーボードなど<br>外からデータを入れる</div></div>
+      <div class="node" id="control"><div class="icon">🚦</div><div class="name">制御装置</div><div class="desc">次に何をするか<br>各装置へ指示する</div></div>
+      <div class="node" id="alu"><div class="icon">⚙️</div><div class="name">演算装置</div><div class="desc">計算・比較・判定をする</div></div>
+      <div class="node" id="memory"><div class="icon">🧠</div><div class="name">主記憶装置</div><div class="desc">今使うデータや命令を<br>一時的に置く</div></div>
+      <div class="node" id="storage"><div class="icon">💾</div><div class="name">補助記憶装置</div><div class="desc">アプリやデータを<br>長く保存する</div></div>
+      <div class="node" id="output"><div class="icon">🖥️</div><div class="name">出力装置</div><div class="desc">結果を画面や音で返す</div></div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <div class="scenario" id="scenario">ミッション：<span>iPadを傾けたら、画面表示が変わる仕組みを追跡せよ</span></div>
+        <div class="legend"><div class="chip y">黄色＝データの流れ</div><div class="chip b">青＝制御</div></div>
+      </div>
+      <div class="card">
+        <h2>現在のステップ</h2>
+        <div class="big" id="stepTitle">STARTを押そう</div>
+        <div class="explain" id="stepText">教科書の矢印を、1本ずつ光らせて確認します。</div>
+        <div class="code" id="dataBox">DATA: --</div>
+        <div class="progress" style="margin-top:10px"><div class="bar" id="bar"></div></div>
+      </div>
+      <div class="card">
+        <h2>仮想ディスプレイ</h2>
+        <div class="displayMock" id="displayMock">OUTPUT</div>
+        <div class="mini">出力装置は、処理結果を人間に分かる形で表示します。</div>
+      </div>
+      <div class="card quizArea" id="quizArea">
+        <h2>組み立てモード</h2>
+        <div class="mini">「センサで画面回転」の流れを、順番にタップして並べよう。</div>
+        <div class="answer" id="answer"></div>
+        <div class="sortGrid" id="choices"></div>
+        <button class="btn primary" onclick="checkQuiz()" style="margin-top:10px">判定</button>
+        <button class="btn" onclick="initQuiz()" style="margin-top:10px">やり直し</button>
+        <div id="quizResult" style="margin-top:8px"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+const scenarios={
+ tilt:{title:'ミッション：iPadを傾けたら、画面表示が変わる仕組みを追跡せよ', data:['傾きデータを取得','X=4.8 / Y=0.3 / Z=8.1','横向きか判定','横向き = TRUE','画面を横向き表示'], steps:[
+  ['input','d1','入力装置','加速度センサが、iPadの傾きや動きをデータとして取り込みます。','DATA: X=4.8 / Y=0.3 / Z=8.1'],
+  ['memory','d1','主記憶装置','今使うセンサ値を、主記憶装置に一時的に置きます。','MEMORY: sensorValue = {x:4.8,y:0.3,z:8.1}'],
+  ['control','c3','制御装置','CPUの制御装置が、次に演算装置で判定するよう指示します。','CONTROL: 判定プログラムを実行せよ'],
+  ['alu','d2','演算装置','演算装置が条件を判定します。「横向きと言えるか？」を比較します。','IF x > 4.0 THEN 横向き = TRUE'],
+  ['memory','d3','主記憶装置','判定結果を主記憶装置に置きます。','MEMORY: orientation = landscape'],
+  ['output','d4','出力装置','処理結果をもとに、ディスプレイの表示を回転させます。','OUTPUT: 画面を横向き表示']]
+ },
+ key:{title:'ミッション：キーボードから数値を読み込み、CPUで処理し、ディスプレイに結果を表示せよ', steps:[
+  ['input','d1','入力装置','キーボードから数値が入力されます。','DATA: 12 + 8'],
+  ['memory','d1','主記憶装置','入力された値と、計算に使うプログラムを一時的に置きます。','MEMORY: a=12, b=8'],
+  ['control','c3','制御装置','制御装置が、演算装置に計算を指示します。','CONTROL: 足し算を実行せよ'],
+  ['alu','d2','演算装置','演算装置が計算します。','ALU: 12 + 8 = 20'],
+  ['memory','d3','主記憶装置','計算結果を主記憶装置に置きます。','MEMORY: result = 20'],
+  ['output','d4','出力装置','ディスプレイに結果を表示します。','OUTPUT: 20']]
+ }
+};
+let current='tilt', step=-1, timer=null;
+function clearActive(){document.querySelectorAll('.node').forEach(n=>n.classList.remove('active','controlActive'));document.querySelectorAll('path').forEach(p=>p.classList.remove('flow'));}
+function startDemo(name){current=name;step=-1;document.getElementById('scenario').innerHTML=scenarios[name].title.replace('ミッション：','ミッション：<span>')+'</span>';document.getElementById('displayMock').classList.remove('rot');nextStep();}
+function nextStep(){clearActive();let s=scenarios[current].steps;step=(step+1)%s.length;let [node,line,title,text,data]=s[step];let el=document.getElementById(node);el.classList.add(node==='control'?'controlActive':'active');document.getElementById(line).classList.add('flow');document.getElementById('stepTitle').textContent=title;document.getElementById('stepText').textContent=text;document.getElementById('dataBox').textContent=data;document.getElementById('bar').style.width=((step+1)/s.length*100)+'%';if(node==='output' && current==='tilt')document.getElementById('displayMock').classList.add('rot');if(node==='output' && current==='key')document.getElementById('displayMock').textContent='20'; if(step===0){document.getElementById('displayMock').textContent='OUTPUT';document.getElementById('displayMock').classList.remove('rot');}}
+function autoPlay(){if(timer){clearInterval(timer);timer=null;return}nextStep();timer=setInterval(nextStep,1800)}
+function resetAll(){if(timer){clearInterval(timer);timer=null}step=-1;clearActive();document.getElementById('stepTitle').textContent='STARTを押そう';document.getElementById('stepText').textContent='教科書の矢印を、1本ずつ光らせて確認します。';document.getElementById('dataBox').textContent='DATA: --';document.getElementById('bar').style.width='0%';document.getElementById('displayMock').textContent='OUTPUT';document.getElementById('displayMock').classList.remove('rot')}
+const quizOrder=['入力装置','主記憶装置','制御装置','演算装置','主記憶装置','出力装置'];let picked=[];
+function showQuiz(){document.getElementById('quizArea').style.display='block';initQuiz();}
+function initQuiz(){picked=[];document.getElementById('answer').innerHTML='';document.getElementById('quizResult').innerHTML='';let opts=['出力装置','演算装置','入力装置','制御装置','主記憶装置','補助記憶装置'];document.getElementById('choices').innerHTML='';opts.forEach(o=>{let d=document.createElement('button');d.className='pill draggable';d.textContent=o;d.onclick=()=>{picked.push(o);let p=document.createElement('span');p.className='chip';p.textContent=o;document.getElementById('answer').appendChild(p)};document.getElementById('choices').appendChild(d)})}
+function checkQuiz(){let ok=picked.length===quizOrder.length && picked.every((v,i)=>v===quizOrder[i]);document.getElementById('quizResult').innerHTML= ok?'<div class="success">CLEAR！ センサ→記憶→CPU→記憶→出力 の流れができています。</div>':'<div class="fail">もう一度！ ヒント：CPUで処理する前に、今使うデータは主記憶装置へ置かれます。</div>';}
+resetAll();
+</script>
+</body>
+</html>
